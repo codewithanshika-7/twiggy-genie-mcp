@@ -5,6 +5,7 @@ from pydantic import BaseModel
 
 from app.database import init_db
 from app import services
+from app.mcp_server import build_mcp_app
 
 app = FastAPI(title="Twiggy Genie API", version="1.0.0")
 
@@ -111,3 +112,5 @@ def api_track_order(order_id: str, user=Depends(get_current_user)):
 @app.post("/api/orders/{order_id}/cancel")
 def api_cancel_order(order_id: str, user=Depends(get_current_user)):
     return services.cancel_order(user, order_id)
+
+app.mount("/mcp", build_mcp_app())
