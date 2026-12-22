@@ -1,0 +1,17 @@
+[project]
+name = "twiggy-genie-mcp"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Anshika Bharti", email = "anshikabharti855@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = []
+
+[project.scripts]
+twiggy-genie-mcp = "twiggy_genie_mcp:main"
+
+[build-system]
+requires = ["uv_build>=0.13.7,<0.14.0"]
+build-backend = "uv_build"
