@@ -1,4 +1,4 @@
-
+from fastapi.responses import FileResponse
 from typing import List, Optional
 from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -124,3 +124,7 @@ class ChatRequest(BaseModel):
 @app.post("/api/chat")
 def api_chat(payload: ChatRequest, user=Depends(get_current_user)):
     return run_agent(user, payload.history)
+
+@app.get("/")
+def serve_ui():
+    return FileResponse("static/index.html")
