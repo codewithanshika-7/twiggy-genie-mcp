@@ -7,6 +7,7 @@ from pydantic import BaseModel
 from app.database import init_db
 from app import services
 from app.mcp_server import build_mcp_app
+from app.agent import run_agent
 
 app = FastAPI(title="Twiggy Genie API", version="1.0.0")
 
@@ -115,3 +116,11 @@ def api_cancel_order(order_id: str, user=Depends(get_current_user)):
     return services.cancel_order(user, order_id)
 
 app.mount("/mcp", build_mcp_app())
+
+class ChatRequest(BaseModel):
+    history: List[dict]
+
+
+@app.post("/api/chat")
+def api_chat(payload: ChatRequest, user=Depends(get_current_user)):
+    return run_agent(user, payload.history)
