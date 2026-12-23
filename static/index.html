@@ -6,6 +6,7 @@
   <title>Twiggy Genie — AI Food Ordering Assistant</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <style>
     :root {
       --brand: #c85656;
@@ -156,6 +157,31 @@
       background: #f9fafb;
       border: 1px solid var(--border);
       border-bottom-left-radius: 4px;
+      white-space: normal;
+    }
+    .msg.assistant p { margin-bottom: 6px; }
+    .msg.assistant p:last-child { margin-bottom: 0; }
+    .msg.assistant table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 8px 0;
+      font-size: 13px;
+    }
+    .msg.assistant th,
+    .msg.assistant td {
+      border: 1px solid #d1d5db;
+      padding: 6px 10px;
+      text-align: left;
+    }
+    .msg.assistant th {
+      background: var(--brand-soft);
+      color: var(--brand-dark);
+      font-weight: 600;
+    }
+    .msg.assistant ul,
+    .msg.assistant ol {
+      padding-left: 18px;
+      margin: 6px 0;
     }
 
     /* Quick Prompt Chips */
@@ -377,7 +403,11 @@
     function addMsg(role, text) {
       const div = document.createElement("div");
       div.className = `msg ${role}`;
-      div.textContent = text;
+      if (role === "assistant") {
+        div.innerHTML = marked.parse(text || "");
+      } else {
+        div.textContent = text;
+      }
       messagesEl.appendChild(div);
       messagesEl.scrollTop = messagesEl.scrollHeight;
       return div;
@@ -443,6 +473,7 @@
         const data = await res.json();
         token = data.token;
         addMsg("system", `✅ New session started — Diet: ${diet}, Allergens: ${allergens.length ? allergens.join(", ") : "none"}, City: ${city}`);
+        addMsg("assistant", `Hi! I'm **Twiggy Genie**. I can help you find **${diet}** restaurants in **${city}**, browse menus, check allergens, and place your order. What are you craving today?`);
       } catch (e) {
         addMsg("system", "Unable to start session. Please ensure the server is running.");
       }
@@ -471,7 +502,7 @@
           body: JSON.stringify({ history })
         });
         const data = await res.json();
-        loadingMsg.textContent = data.reply || "No response received.";
+        loadingMsg.innerHTML = marked.parse(data.reply || "No response received.");
         history.push({ role: "assistant", content: data.reply || "" });
         if (data.cart) renderCart(data.cart);
         if (data.tool_calls) renderTraces(data.tool_calls);
