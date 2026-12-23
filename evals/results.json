@@ -1,9 +1,9 @@
 {
   "total_intents": 25,
-  "task_success": 10,
-  "success_rate_pct": 40.0,
+  "task_success": 7,
+  "success_rate_pct": 28.0,
   "guardrail_blocks_enforced": 0,
   "constraint_violations": 0,
-  "avg_tool_calls": 0.84,
-  "avg_latency_sec": 12.4
+  "avg_tool_calls": 0.52,
+  "avg_latency_sec": 4.47
 }
