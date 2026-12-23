@@ -1,4 +1,6 @@
 # Twiggy Genie — MCP Food Ordering Assistant
+## Live Demo
+Try it live here: [Twiggy Genie — Live App](https://twiggy-genie-mcp-1.onrender.com)
 
 MCP-based food ordering backend, authenticated `/mcp` server (8 typed tools), and **Genie** AI chat UI with code-level guardrails.
 
