@@ -3,147 +3,463 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Twiggy Genie — AI Food Ordering</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="bg-[#fdf8f8] text-slate-800 h-screen flex flex-col">
+  <title>Twiggy Genie — AI Food Ordering Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --brand: #c85656;
+      --brand-dark: #a63f3f;
+      --brand-soft: #fdf2f2;
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --border: #e5e7eb;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --terminal: #0f172a;
+      --terminal-text: #e2e8f0;
+    }
 
-  <!-- Header -->
-  <header class="bg-[#c85656] text-white px-6 py-3 flex items-center justify-between shadow">
-    <div>
-      <h1 class="text-xl font-bold">Twiggy Genie</h1>
-      <p class="text-xs text-[#f9e1e1]">MCP-powered AI Ordering Assistant</p>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, var(--brand) 0%, #b04343 100%);
+      color: #fff;
+      padding: 14px 24px;
+      box-shadow: 0 2px 10px rgba(200, 86, 86, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+    }
+    .brand h1 { font-size: 19px; font-weight: 700; letter-spacing: -0.2px; }
+    .brand p { font-size: 12px; opacity: 0.9; }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .controls select,
+    .controls input {
+      height: 36px;
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 8px;
+      padding: 0 10px;
+      font-size: 13px;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+    .controls input { width: 170px; }
+    .controls button {
+      height: 36px;
+      border: none;
+      border-radius: 8px;
+      padding: 0 14px;
+      font-size: 13px;
+      font-weight: 600;
+      background: #fff;
+      color: var(--brand);
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+    .controls button:hover { background: var(--brand-soft); transform: translateY(-1px); }
+
+    /* Main Split Layout */
+    main {
+      flex: 1;
+      max-width: 1360px;
+      width: 100%;
+      margin: 18px auto;
+      padding: 0 18px;
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    /* Chat Card */
+    .chat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 116px);
+      min-height: 520px;
+      overflow: hidden;
+    }
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .msg {
+      max-width: 85%;
+      padding: 12px 15px;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .msg.system {
+      max-width: 100%;
+      background: var(--brand-soft);
+      border: 1px solid #f5d0d0;
+      color: var(--text);
+      font-size: 13px;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: var(--brand);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .msg.assistant {
+      align-self: flex-start;
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+
+    /* Quick Prompt Chips */
+    .chips {
+      display: flex;
+      gap: 8px;
+      padding: 0 18px 10px;
+      flex-wrap: wrap;
+    }
+    .chip {
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid #f1c6c6;
+      background: var(--brand-soft);
+      color: var(--brand-dark);
+      cursor: pointer;
+      font-weight: 500;
+      transition: background 0.15s;
+    }
+    .chip:hover { background: #fbe1e1; }
+
+    /* Input Bar */
+    .chat-input {
+      display: flex;
+      gap: 10px;
+      padding: 14px 18px;
+      border-top: 1px solid var(--border);
+      background: #fff;
+    }
+    .chat-input input {
+      flex: 1;
+      height: 44px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      padding: 0 14px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+    .chat-input input:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(200,86,86,0.12); }
+    .chat-input button {
+      height: 44px;
+      padding: 0 22px;
+      border: none;
+      border-radius: 10px;
+      background: var(--brand);
+      color: #fff;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .chat-input button:hover { background: var(--brand-dark); }
+    .chat-input button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* Right Sidebar */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      height: calc(100vh - 116px);
+      min-height: 520px;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+    }
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .panel-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--brand);
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--brand-soft);
+      color: var(--brand-dark);
+    }
+
+    .cart-body {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--border);
+      color: var(--text);
+    }
+    .cart-total {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--text);
+    }
+
+    /* Dark MCP Trace Panel */
+    .trace-panel {
+      flex: 1;
+      background: var(--terminal);
+      color: var(--terminal-text);
+      border: none;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .trace-panel .panel-title { color: #fca5a5; }
+    .trace-body {
+      flex: 1;
+      overflow-y: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .trace-entry {
+      background: rgba(255,255,255,0.05);
+      border-left: 3px solid var(--brand);
+      padding: 8px 10px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .trace-name { color: #93c5fd; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-icon">🍽️</div>
+      <div>
+        <h1>Twiggy Genie</h1>
+        <p>MCP-powered AI Food Ordering Assistant</p>
+      </div>
     </div>
-    <div class="flex items-center gap-2 text-xs">
-      <select id="diet" class="text-slate-800 rounded px-2 py-1">
+
+    <div class="controls">
+      <select id="diet">
         <option value="veg">Veg</option>
-        <option value="jain">Jain</option>
-        <option value="eggetarian">Eggetarian</option>
         <option value="nonveg">Non-Veg</option>
+        <option value="jain">Jain</option>
       </select>
-      <input id="allergens" placeholder="Allergens (e.g. peanuts)" class="text-slate-800 rounded px-2 py-1 w-40" />
-      <input id="city" value="Bengaluru" placeholder="City" class="text-slate-800 rounded px-2 py-1 w-28" />
-      <button onclick="createSession()" class="bg-white text-[#c85656] font-semibold px-3 py-1 rounded hover:bg-[#fae8e8]">
-        New Session
-      </button>
+      <input id="allergens" type="text" placeholder="Allergens (e.g. peanuts)" />
+      <select id="city" title="Select supported city">
+        <option value="Bengaluru">Bengaluru</option>
+        <option value="Mumbai">Mumbai</option>
+        <option value="Delhi">Delhi</option>
+        <option value="Hyderabad">Hyderabad</option>
+        <option value="Pune">Pune</option>
+        <option value="Chennai">Chennai</option>
+      </select>
+      <button id="newSessionBtn">New Session</button>
     </div>
   </header>
 
-  <!-- Main Grid -->
-  <main class="flex-1 grid grid-cols-1 md:grid-cols-3 gap-4 p-4 overflow-hidden">
-
-    <!-- Chat Column -->
-    <section class="md:col-span-2 bg-white rounded-xl shadow flex flex-col overflow-hidden border border-[#eed4d4]">
-      <div id="chat" class="flex-1 p-4 overflow-y-auto space-y-3">
-        <div class="bg-[#faecec] border border-[#e6baba] rounded-lg p-3 text-sm">
-          👋 Hi! I'm <b>Genie</b>. Try: <i>"Order something spicy veg under ₹300, no peanuts"</i>
-        </div>
+  <main>
+    <section class="chat-card">
+      <div id="messages" class="chat-messages"></div>
+      <div class="chips">
+        <span class="chip" onclick="usePrompt('Show me top-rated restaurants here')">Top-rated restaurants</span>
+        <span class="chip" onclick="usePrompt('Find Masala Dosa under ₹350')">Masala Dosa</span>
+        <span class="chip" onclick="usePrompt('View my cart')">View cart</span>
+        <span class="chip" onclick="usePrompt('Preview my order')">Preview order</span>
       </div>
-
-      <form onsubmit="sendMessage(event)" class="p-3 border-t border-[#eed4d4] flex gap-2 bg-[#fdf8f8]">
-        <input id="msg" type="text" placeholder="Type your order request..." required
-          class="flex-1 border border-[#dfc2c2] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#c85656]" />
-        <button id="sendBtn" type="submit"
-          class="bg-[#c85656] text-white px-5 py-2 rounded-lg text-sm font-semibold hover:bg-[#b04646]">
-          Send
-        </button>
+      <form id="chatForm" class="chat-input">
+        <input id="userInput" type="text" placeholder="Type your order request..." autocomplete="off" />
+        <button id="sendBtn" type="submit">Send</button>
       </form>
     </section>
 
-    <!-- Sidebar: Live Cart + Tool Calls -->
-    <aside class="flex flex-col gap-4 overflow-hidden">
-
-      <!-- Live Cart -->
-      <div class="bg-white rounded-xl shadow p-4 border border-[#eed4d4] flex-1 overflow-y-auto">
-        <h2 class="font-bold text-sm uppercase text-[#9c3e3e] mb-2">Live Cart</h2>
-        <div id="cart" class="text-sm text-slate-500">Cart is empty.</div>
+    <aside class="sidebar">
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Live Cart</span>
+          <span id="cartCount" class="badge">0 items</span>
+        </div>
+        <div id="cartBody" class="cart-body">Cart is empty.</div>
       </div>
 
-      <!-- Tool Trace -->
-      <div class="bg-slate-900 text-slate-100 rounded-xl shadow p-4 flex-1 overflow-y-auto">
-        <h2 class="font-bold text-xs uppercase text-[#e89595] mb-2">MCP Tool Calls Trace</h2>
-        <div id="tools" class="text-xs font-mono text-slate-400 space-y-2">No tool calls yet.</div>
+      <div class="panel trace-panel">
+        <div class="panel-header">
+          <span class="panel-title">MCP Tool Calls Trace</span>
+          <span id="traceCount" class="badge" style="background:rgba(200,86,86,0.25);color:#fecaca;">0 calls</span>
+        </div>
+        <div id="traceBody" class="trace-body">No tool calls yet.</div>
       </div>
-
     </aside>
   </main>
 
   <script>
     let token = null;
     let history = [];
+    let totalTraceCalls = 0;
 
-    async function createSession() {
-      const diet = document.getElementById("diet").value;
-      const allergensRaw = document.getElementById("allergens").value;
-      const city = document.getElementById("city").value || "Bengaluru";
-      const allergens = allergensRaw.split(",").map(a => a.trim()).filter(Boolean);
+    const messagesEl = document.getElementById("messages");
+    const cartBodyEl = document.getElementById("cartBody");
+    const cartCountEl = document.getElementById("cartCount");
+    const traceBodyEl = document.getElementById("traceBody");
+    const traceCountEl = document.getElementById("traceCount");
+    const sendBtn = document.getElementById("sendBtn");
+    const userInput = document.getElementById("userInput");
 
-      const res = await fetch("/api/eval/token", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ diet, allergens, city, budget: 500 })
-      });
-      const data = await res.json();
-      token = data.token;
-      history = [];
-      document.getElementById("chat").innerHTML =
-        `<div class="bg-[#faecec] border border-[#e6baba] rounded-lg p-3 text-sm">
-          ✅ New session started — Diet: <b>${diet}</b>, Allergens: <b>${allergens.join(", ") || "none"}</b>, City: <b>${city}</b>
-        </div>`;
-      document.getElementById("cart").innerHTML = "Cart is empty.";
-      document.getElementById("tools").innerHTML = "No tool calls yet.";
+    function addMsg(role, text) {
+      const div = document.createElement("div");
+      div.className = `msg ${role}`;
+      div.textContent = text;
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+      return div;
     }
 
-    function appendMsg(role, text) {
-      const chat = document.getElementById("chat");
-      const div = document.createElement("div");
-      div.className = role === "user"
-        ? "bg-[#c85656] text-white rounded-lg p-3 text-sm ml-12 whitespace-pre-wrap"
-        : "bg-[#f8f2f2] text-slate-800 rounded-lg p-3 text-sm mr-12 whitespace-pre-wrap border border-[#ebd7d7]";
-      div.textContent = text;
-      chat.appendChild(div);
-      chat.scrollTop = chat.scrollHeight;
+    function usePrompt(text) {
+      userInput.value = text;
+      userInput.focus();
     }
 
     function renderCart(cart) {
-      const el = document.getElementById("cart");
-      if (!cart || !cart.items || cart.items.length === 0) {
-        el.innerHTML = `<span class="text-slate-400">Cart is empty.</span>`;
+      const items = cart?.items || [];
+      cartCountEl.textContent = `${items.length} item${items.length === 1 ? "" : "s"}`;
+      if (!items.length) {
+        cartBodyEl.textContent = "Cart is empty.";
         return;
       }
-      el.innerHTML = cart.items.map(i =>
-        `<div class="flex justify-between py-1 border-b border-[#f0dede] text-xs">
-          <span>${i.quantity}x ${i.name}</span>
-          <span class="font-semibold">₹${i.subtotal}</span>
-        </div>`
-      ).join("") +
-      `<div class="flex justify-between pt-2 font-bold text-sm text-[#9c3e3e]">
-        <span>Total</span><span>₹${cart.total_amount}</span>
-      </div>`;
+      let html = items.map(i => `
+        <div class="cart-item">
+          <span>${i.name} × ${i.quantity}</span>
+          <span>₹${i.subtotal}</span>
+        </div>
+      `).join("");
+      html += `<div class="cart-total"><span>Total</span><span>₹${cart.total ?? 0}</span></div>`;
+      cartBodyEl.innerHTML = html;
     }
 
-    function renderTools(calls) {
-      const el = document.getElementById("tools");
-      if (!calls || calls.length === 0) return;
-      el.innerHTML = calls.map(c =>
-        `<div class="bg-slate-800 p-2 rounded border border-slate-700">
-          <div class="text-[#e89595] font-bold">🔧 ${c.tool}(${JSON.stringify(c.args)})</div>
-          <div class="text-slate-300 truncate">${JSON.stringify(c.result).slice(0, 140)}...</div>
-        </div>`
-      ).join("");
+    function renderTraces(calls) {
+      if (!calls || !calls.length) return;
+      if (totalTraceCalls === 0) traceBodyEl.innerHTML = "";
+      calls.forEach(c => {
+        totalTraceCalls++;
+        const div = document.createElement("div");
+        div.className = "trace-entry";
+        const name = c.tool || c.name || "tool";
+        const args = JSON.stringify(c.args || c.arguments || {});
+        div.innerHTML = `<span class="trace-name">▶ ${name}</span>\n${args}`;
+        traceBodyEl.appendChild(div);
+      });
+      traceCountEl.textContent = `${totalTraceCalls} call${totalTraceCalls === 1 ? "" : "s"}`;
+      traceBodyEl.scrollTop = traceBodyEl.scrollHeight;
     }
 
-    async function sendMessage(e) {
+    async function startSession() {
+      const diet = document.getElementById("diet").value;
+      const city = document.getElementById("city").value;
+      const allergensRaw = document.getElementById("allergens").value.trim();
+      const allergens = allergensRaw ? allergensRaw.split(",").map(s => s.trim()).filter(Boolean) : [];
+
+      messagesEl.innerHTML = "";
+      history = [];
+      totalTraceCalls = 0;
+      traceBodyEl.textContent = "No tool calls yet.";
+      traceCountEl.textContent = "0 calls";
+      renderCart({ items: [] });
+
+      try {
+        const res = await fetch("/api/eval/token", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ diet, allergens, city, budget: 500 })
+        });
+        const data = await res.json();
+        token = data.token;
+        addMsg("system", `✅ New session started — Diet: ${diet}, Allergens: ${allergens.length ? allergens.join(", ") : "none"}, City: ${city}`);
+      } catch (e) {
+        addMsg("system", "Unable to start session. Please ensure the server is running.");
+      }
+    }
+
+    document.getElementById("newSessionBtn").addEventListener("click", startSession);
+
+    document.getElementById("chatForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!token) await createSession();
-      const input = document.getElementById("msg");
-      const text = input.value.trim();
-      if (!text) return;
-      input.value = "";
+      const text = userInput.value.trim();
+      if (!text || !token) return;
 
-      appendMsg("user", text);
+      userInput.value = "";
+      addMsg("user", text);
       history.push({ role: "user", content: text });
-      document.getElementById("sendBtn").disabled = true;
+      sendBtn.disabled = true;
+      const loadingMsg = addMsg("assistant", "Thinking...");
 
       try {
         const res = await fetch("/api/chat", {
@@ -155,19 +471,19 @@
           body: JSON.stringify({ history })
         });
         const data = await res.json();
-        const reply = data.reply || "Something went wrong.";
-        appendMsg("assistant", reply);
-        history.push({ role: "assistant", content: reply });
-        renderCart(data.cart);
-        renderTools(data.tool_calls);
+        loadingMsg.textContent = data.reply || "No response received.";
+        history.push({ role: "assistant", content: data.reply || "" });
+        if (data.cart) renderCart(data.cart);
+        if (data.tool_calls) renderTraces(data.tool_calls);
       } catch (err) {
-        appendMsg("assistant", "Error contacting server: " + err.message);
+        loadingMsg.textContent = "I encountered a temporary issue contacting the server. Please try again.";
       } finally {
-        document.getElementById("sendBtn").disabled = false;
+        sendBtn.disabled = false;
+        userInput.focus();
       }
-    }
+    });
 
-    createSession();
+    startSession();
   </script>
 </body>
 </html>
