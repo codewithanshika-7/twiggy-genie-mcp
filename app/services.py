@@ -53,7 +53,17 @@ def create_user(
     conn.commit()
     conn.close()
 
+    # return {
+    #     "user_id": user_id,
+    #     "token": token,
+    #     "diet": diet_clean,
+    #     "allergens": allergens_clean,
+    #     "city": city,
+    #     "budget": int(budget),
+    #     "address": address,
+    # }
     return {
+        "id": user_id,          
         "user_id": user_id,
         "token": token,
         "diet": diet_clean,

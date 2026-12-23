@@ -8,7 +8,8 @@ from app import services
 load_dotenv()
 
 client = Groq(api_key=os.getenv("GROQ_API_KEY"))
-MODEL = "llama-3.3-70b-versatile"
+# MODEL = "llama-3.3-70b-versatile"
+MODEL = "openai/gpt-oss-120b"
 
 SYSTEM_PROMPT = """You are Genie, Twiggy's friendly and safe AI food-ordering assistant.
 You help users discover restaurants, check menus, manage their cart, and place orders using ONLY the provided tools.
