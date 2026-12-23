@@ -9,16 +9,21 @@ MCP-based food ordering backend, authenticated `/mcp` server (8 typed tools), an
 - **Guardrails in Code:** Diet & allergen enforcement in `add_to_cart`, expiring `confirmation_id` required for `place_order`, >₹2,000 high-value confirmation, and restaurant description sanitization.
 
 ## Quick Start
+
 ```bash
 uv venv
 .venv\Scripts\activate
-uv add fastapi uvicorn pydantic mcp groq python-dotenv
+uv add fastapi uvicorn pydantic "mcp<2" groq python-dotenv
 python -m app.seed
 uvicorn app.main:app --reload
-Open `http://127.0.0.1:8000` for the Genie UI and `http://127.0.0.1:8000/docs` for API docs.
+```
+
+Open `[http://127.0.0.1:8000](http://127.0.0.1:8000)` for the Genie UI and `[http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)` for API docs.
 
 ## Getting a Test Token (Automated Eval Contract)
+
 ```bash
-curl -X POST [http://127.0.0.1:8000/api/eval/token](http://127.0.0.1:8000/api/eval/token) \
+curl -X POST http://127.0.0.1:8000/api/eval/token \
   -H "Content-Type: application/json" \
   -d '{"diet": "veg", "allergens": ["peanuts"], "city": "Bengaluru", "budget": 500}'
+```
