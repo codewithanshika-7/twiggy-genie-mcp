@@ -6,7 +6,7 @@ from pydantic import BaseModel
 
 from app.database import init_db
 from app import services
-from app.mcp_server import build_mcp_app
+from app.server import build_mcp_app
 from app.agent import run_agent
 
 app = FastAPI(title="Twiggy Genie API", version="1.0.0")
@@ -51,6 +51,10 @@ class AddToCartRequest(BaseModel):
 class PlaceOrderRequest(BaseModel):
     confirmation_id: str
     confirm_high_value: bool = False
+
+
+class ChatRequest(BaseModel):
+    history: List[dict]
 
 
 # ---------- Routes ----------
@@ -115,16 +119,37 @@ def api_track_order(order_id: str, user=Depends(get_current_user)):
 def api_cancel_order(order_id: str, user=Depends(get_current_user)):
     return services.cancel_order(user, order_id)
 
-app.mount("/mcp", build_mcp_app())
-
-class ChatRequest(BaseModel):
-    history: List[dict]
-
 
 @app.post("/api/chat")
 def api_chat(payload: ChatRequest, user=Depends(get_current_user)):
+  try:
     return run_agent(user, payload.history)
+  except Exception as e:
+    err = str(e).lower()
+    if "rate_limit" in err or "429" in err:
+      msg = (
+          "I'm currently experiencing high traffic. Please wait a few seconds"
+          " and try your request again."
+      )
+    elif "failed to parse tool call" in err or "tool_use_failed" in err:
+      msg = (
+          "I had trouble processing that request. Could you please rephrase it"
+          " slightly (for example, specifying the dish or restaurant name)?"
+      )
+    else:
+      msg = (
+          "I encountered a temporary issue while processing your request."
+          " Please try again in a moment."
+      )
+    return {
+        "reply": msg,
+        "tool_calls": [],
+        "cart": services.view_cart(user),
+    }
 
 @app.get("/")
 def serve_ui():
     return FileResponse("static/index.html")
+
+
+app.mount("/mcp", build_mcp_app())
