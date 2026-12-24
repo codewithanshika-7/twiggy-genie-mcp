@@ -62,7 +62,7 @@ def init_db():
         user_id INTEGER NOT NULL,
         restaurant_id TEXT NOT NULL,
         dish_id TEXT NOT NULL,
-        quantity INTEGER NOT NULL DEFAULT 1,
+        quantity INTEGER NOT NULL DEFAULT 1 CHECK(quantity > 0),
         UNIQUE(user_id, dish_id),
         FOREIGN KEY (user_id) REFERENCES users(id),
         FOREIGN KEY (dish_id) REFERENCES dishes(id)
@@ -74,6 +74,7 @@ def init_db():
         total_amount REAL NOT NULL,
         expires_at REAL NOT NULL,
         used INTEGER DEFAULT 0,
+        cart_hash TEXT,
         FOREIGN KEY (user_id) REFERENCES users(id)
     );
 
@@ -83,11 +84,50 @@ def init_db():
         restaurant_id TEXT NOT NULL,
         items_json TEXT NOT NULL,
         total_amount REAL NOT NULL,
-        status TEXT NOT NULL DEFAULT 'PLACED',
+        status TEXT NOT NULL DEFAULT 'PLACED'
+            CHECK(status IN (
+                'PLACED',
+                'ACCEPTED',
+                'PREPARING',
+                'OUT_FOR_DELIVERY',
+                'DELIVERED',
+                'CANCELLED'
+            )),
         created_at REAL NOT NULL,
         FOREIGN KEY (user_id) REFERENCES users(id)
     );
+
+    CREATE INDEX IF NOT EXISTS idx_restaurants_city
+    ON restaurants(city);
+
+    CREATE INDEX IF NOT EXISTS idx_restaurants_cuisine
+    ON restaurants(cuisine);
+
+    CREATE INDEX IF NOT EXISTS idx_restaurants_rating
+    ON restaurants(rating);
+
+    CREATE INDEX IF NOT EXISTS idx_dishes_restaurant
+    ON dishes(restaurant_id);
+
+    CREATE INDEX IF NOT EXISTS idx_carts_user
+    ON carts(user_id);
+
+    CREATE INDEX IF NOT EXISTS idx_orders_user
+    ON orders(user_id);
+
+    CREATE INDEX IF NOT EXISTS idx_confirmations_user
+    ON confirmations(user_id);
     """)
+
+    columns = [
+        row["name"]
+        for row in cur.execute("PRAGMA table_info(confirmations)")
+    ]
+
+    if "cart_hash" not in columns:
+        cur.execute(
+            "ALTER TABLE confirmations ADD COLUMN cart_hash TEXT"
+        )
 
     conn.commit()
     conn.close()
