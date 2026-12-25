@@ -13,7 +13,7 @@ from pydantic import BaseModel, Field
 
 from app.database import init_db
 from app import services
-from app.server import build_mcp_app
+from app.server import build_mcp_app, mcp
 from app.agent import run_agent
 
 
@@ -44,19 +44,25 @@ STATIC_DIR = BASE_DIR / "static"
 
 # APPLICATION LIFESPAN
 
-
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-
-    logger.info("Starting Twiggy Genie API")
-
     init_db()
 
-    logger.info("Database initialized successfully")
+    async with mcp.session_manager.run():
+        yield
+        
+# @asynccontextmanager
+# async def lifespan(app: FastAPI):
 
-    yield
+#     logger.info("Starting Twiggy Genie API")
 
-    logger.info("Shutting down Twiggy Genie API")
+#     init_db()
+
+#     logger.info("Database initialized successfully")
+
+#     yield
+
+#     logger.info("Shutting down Twiggy Genie API")
 
 
 # FASTAPI APPLICATION

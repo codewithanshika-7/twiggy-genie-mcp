@@ -96,7 +96,9 @@ def seed():
                     if a.strip()
                 ]
 
-            is_veg = int(to_bool(d.get("is_veg", True)))
+            is_veg = int(
+                to_bool(d.get("is_veg", False))
+            )
 
             diet = d.get("diet") or (
                 "jain" if to_bool(d.get("jain_friendly", False))

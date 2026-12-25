@@ -27,9 +27,9 @@ client = Groq(
 MODEL = "openai/gpt-oss-20b"
 
 MAX_STEPS = 5
-MAX_HISTORY_MESSAGES = 12
-MAX_RESTAURANTS = 8
-MAX_MENU_ITEMS = 15
+MAX_HISTORY_MESSAGES = 8
+MAX_RESTAURANTS = 5
+MAX_MENU_ITEMS = 8
 MAX_TOOL_RESULT_CHARS = 12000
 
 
@@ -560,6 +560,7 @@ def run_agent(
             tools=TOOLS,
             tool_choice="auto",
             temperature=0.2,
+            max_completion_tokens=350,
         )
 
         llm_elapsed = (
